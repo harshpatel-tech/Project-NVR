@@ -7,6 +7,13 @@ class Agent:
 
         self.hunger = 0
         self.food = 0
+        self.memory = []
+
+    def remember(self, experience):
+        self.memory.append(experience)
+
+    def show_memory(self):
+        return self.memory
 
     def choose_action(self, world):
 

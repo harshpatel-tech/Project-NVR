@@ -65,6 +65,8 @@ class World:
             elif action == "move":
                 agent.x, agent.y = target
 
+            agent.remember(f"Turn {self.turn}: {action}")
+
             print(
                 f"{agent.name}: {action} | "
                 f"Position: ({agent.x}, {agent.y}) | "

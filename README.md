@@ -23,3 +23,11 @@ state transfer.
 - Social interactions.
 - Growing artificial society.
 - Computational state transfer experiments.
+
+## v0.2 - Individual Memory System
+
+- Added individual memory storage for each inhabitant.
+- Added a method to record experiences.
+- Added a method to retrieve stored memories.
+- Connected agent actions with memory recording.
+- Added memory output for each inhabitant.
