@@ -31,3 +31,67 @@ state transfer.
 - Added a method to retrieve stored memories.
 - Connected agent actions with memory recording.
 - Added memory output for each inhabitant.
+
+## Project NVR — Version 0.3
+### Experience-Based Learning and Q-Learning
+
+**Version:** v0.3  
+**Status:** Completed and tested
+
+### Overview
+Version 0.3 introduces a basic Reinforcement Learning system using Q-Learning. The inhabitants can now evaluate actions based on rewards and gradually update their action preferences through experience.
+
+### New Features
+
+1. **Reward System**
+   - Eating: +5 reward
+   - Harvesting: +5 reward
+   - Moving: +1 reward
+   - Waiting: -1 reward
+
+2. **Q-Table**
+   - Each inhabitant maintains an individual Q-table.
+   - Stores estimated values for actions in different situations.
+
+3. **Exploration and Exploitation**
+   - Uses epsilon-greedy action selection.
+   - Allows inhabitants to explore new actions and use previously learned preferences.
+
+4. **Q-Learning Algorithm**
+   - Updates action values using rewards and future estimated rewards.
+   - Learning rate: 0.1
+   - Discount factor: 0.9
+   - Exploration rate (epsilon): 0.2
+
+5. **State Recognition**
+   - Identifies hunger level.
+   - Identifies food availability.
+
+6. **Action Masking**
+   - Filters actions based on what an inhabitant can currently perform.
+   - Helps prevent impossible decisions.
+
+### Experiment Results
+
+- Five independent inhabitants simulated.
+- 20 turns completed.
+- 100 total individual experiences recorded.
+- Individual reward totals and Q-tables displayed.
+
+### Technologies Used
+- Python
+- Object-Oriented Programming
+- Reinforcement Learning
+- Tabular Q-Learning
+
+### Important Research Note
+This version demonstrates a basic computational learning mechanism. It does not demonstrate artificial consciousness, subjective experience, or human-like intelligence.
+
+### Next Version — v0.4
+**Environmental Awareness**
+
+Planned improvements:
+- Awareness of nearby crops and resources.
+- Distance-based environmental perception.
+- More meaningful state representations.
+- Improved decision-making based on surroundings.

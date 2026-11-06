@@ -52,18 +52,39 @@ class World:
 
             agent.hunger += 1
 
+            previous_state = agent.get_state()
+
             action, target = agent.choose_action(self)
 
+            reward = 0
             if action == "eat":
                 agent.food -= 1
                 agent.hunger = max(0, agent.hunger - 4)
+                reward = 5
 
             elif action == "harvest":
                 self.crops.remove((agent.x, agent.y))
                 agent.food += 1
+                reward = 5
 
             elif action == "move":
                 agent.x, agent.y = target
+                reward = 1
+
+            elif action == "wait":
+                reward = -1
+
+            next_state = agent.get_state()
+            next_actions = agent.get_available_actions(self)
+
+            agent.update_q_table(
+                previous_state,
+                action,
+                reward,
+                next_state,
+                next_actions
+            )
+            agent.learn(reward)
 
             agent.remember(f"Turn {self.turn}: {action}")
 
@@ -71,7 +92,8 @@ class World:
                 f"{agent.name}: {action} | "
                 f"Position: ({agent.x}, {agent.y}) | "
                 f"Hunger: {agent.hunger} | "
-                f"Food: {agent.food}"
+                f"Food: {agent.food} | "
+                f"Reward: {reward}"
             )
 
 
