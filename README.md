@@ -95,3 +95,25 @@ Planned improvements:
 - Distance-based environmental perception.
 - More meaningful state representations.
 - Improved decision-making based on surroundings.
+## Project NVR v0.4 — Environmental Awareness
+
+**New features:**
+
+- Added water sources to the simulation.
+- Introduced thirst as a new survival requirement.
+- Inhabitants can observe nearby water.
+- Added `move_to_water` and `drink` actions.
+- Drinking reduces thirst by 4 points.
+- Drinking provides a reward of +5.
+- Added thirst and water proximity to the Q-learning state.
+- Added thirst information to simulation output.
+
+**Testing results:**
+- All five inhabitants successfully reached water.
+- All five inhabitants performed the drink action.
+- Thirst decreased after drinking.
+- Q-tables recorded positive values for drinking.
+
+**Research note:** This version demonstrates basic environmental perception and reward-based action selection. It does not demonstrate consciousness or human-like intelligence.
+
+**Next milestone — v0.5:** Improve food-seeking behaviour and survival decisions.

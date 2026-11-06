@@ -7,6 +7,7 @@ class Agent:
         self.y = y
 
         self.hunger = 0
+        self.thirst = 0
         self.food = 0
         self.memory = []
         self.total_reward = 0
@@ -22,18 +23,64 @@ class Agent:
     def show_memory(self):
         return self.memory
 
-    def get_state(self):
+    def get_state(self, world):
+
         if self.hunger >= 3:
             hunger_state = "high"
         else:
             hunger_state = "low"
+
+        if self.thirst >= 3:
+            thirst_state = "high"
+        else:
+            thirst_state = "low"
 
         if self.food > 0:
             food_state = "available"
         else:
             food_state = "empty"
 
-        return (hunger_state, food_state)
+        environment_state = self.observe_environment(world)
+        water_state = self.observe_water(world)
+
+        return (hunger_state, thirst_state, food_state, environment_state, water_state)
+
+    def observe_environment(self, world):
+
+        target = world.find_nearest_crop(
+            self.x,
+            self.y,
+            exclude_current=False
+        )
+
+        if target is None:
+            return "none"
+
+        tx, ty = target
+
+        distance = abs(self.x - tx) + abs(self.y - ty)
+
+        if distance <= 2:
+            return "near"
+
+        return "far"
+
+    def observe_water(self, world):
+
+        if not world.water_sources:
+            return "none"
+
+        nearest_water = min(
+            world.water_sources,
+            key=lambda water: abs(self.x - water[0]) + abs(self.y - water[1])
+        )
+
+        distance = abs(self.x - nearest_water[0]) + abs(self.y - nearest_water[1])
+
+        if distance <= 2:
+            return "near"
+
+        return "far"
 
     def get_available_actions(self, world):
         actions = ["wait"]
@@ -53,6 +100,12 @@ class Agent:
         if target:
             actions.append("move")
 
+        if self.thirst >= 3 and (self.x, self.y) in world.water_sources:
+            actions.append("drink")
+
+        if self.thirst >= 3 and world.water_sources:
+            if (self.x, self.y) not in world.water_sources:
+                actions.append("move_to_water")
         return actions
 
     def choose_q_action(self, state, actions):
@@ -98,11 +151,42 @@ class Agent:
 
     def choose_action(self, world):
 
-        state = self.get_state()
+        state = self.get_state(world)
 
         actions = self.get_available_actions(world)
 
         action = self.choose_q_action(state, actions)
+
+        if self.thirst >= 5:
+            if "move_to_water" in actions:
+                action = "move_to_water"
+
+            elif "drink" in actions:
+                action = "drink"
+
+        if action == "move_to_water":
+            nearest_water = min(
+                world.water_sources,
+                key=lambda water: abs(self.x - water[0]) + abs(self.y - water[1])
+            )
+
+            wx, wy = nearest_water
+            new_x = self.x
+            new_y = self.y
+
+            if self.x < wx:
+                new_x += 1
+            elif self.x > wx:
+                new_x -= 1
+            elif self.y < wy:
+                new_y += 1
+            elif self.y > wy:
+                new_y -= 1
+
+            return "move_to_water", (new_x, new_y)
+
+        if action == "drink":
+            return "drink", None
 
         if action == "eat" and self.food > 0:
             return "eat", None

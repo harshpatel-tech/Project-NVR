@@ -17,6 +17,8 @@ class World:
             (5, 5)
         }
 
+        self.water_sources = [(4, 4), (8, 8)]
+
 
         self.agents = [
             Agent("A", 0, 0),
@@ -51,8 +53,9 @@ class World:
         for agent in self.agents:
 
             agent.hunger += 1
+            agent.thirst += 1
 
-            previous_state = agent.get_state()
+            previous_state = agent.get_state(self)
 
             action, target = agent.choose_action(self)
 
@@ -62,19 +65,23 @@ class World:
                 agent.hunger = max(0, agent.hunger - 4)
                 reward = 5
 
+            elif action == "drink":
+                agent.thirst = max(0, agent.thirst - 4)
+                reward = 5
+
             elif action == "harvest":
                 self.crops.remove((agent.x, agent.y))
                 agent.food += 1
                 reward = 5
 
-            elif action == "move":
+            elif action in ("move", "move_to_water"):
                 agent.x, agent.y = target
                 reward = 1
 
             elif action == "wait":
                 reward = -1
 
-            next_state = agent.get_state()
+            next_state = agent.get_state(self)
             next_actions = agent.get_available_actions(self)
 
             agent.update_q_table(
@@ -89,7 +96,8 @@ class World:
             agent.remember(f"Turn {self.turn}: {action}")
 
             print(
-                f"{agent.name}: {action} | "
+                f"{agent.name} performs {action} | "
+                f"Thirst: {agent.thirst} | "
                 f"Position: ({agent.x}, {agent.y}) | "
                 f"Hunger: {agent.hunger} | "
                 f"Food: {agent.food} | "
