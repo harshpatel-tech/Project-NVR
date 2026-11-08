@@ -4,9 +4,21 @@ from world import World
 
 world = World()
 
+for agent in world.agents:
+    agent.load_learning()
+
 # Run the simulation
 for _ in range(100):
     world.step()
+
+for agent in world.agents:
+    print(
+        f"{agent.name}: "
+        f"{len(agent.q_table)} Q-table states"
+    )
+
+for agent in world.agents:
+    agent.save_learning()
 
 print("\n========== ACTION SUMMARY ==========")
 

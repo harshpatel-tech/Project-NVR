@@ -145,3 +145,32 @@ Planned improvements:
 
 ### Research Note
 Project NVR currently uses a simplified environment and tabular Q-learning. These experiments demonstrate basic experience-based decision-making and resource management. They do not establish artificial consciousness or subjective experience.
+
+## Project NVR v0.6 — Persistent Learning
+
+### New Features
+- Added persistent learning using Python's Pickle library.
+- Each inhabitant saves its individual Q-table.
+- Each inhabitant restores its previous Q-table when the simulation starts.
+- Learning continues across multiple simulation sessions.
+- Separate learning files are maintained for inhabitants A, B, C, D and E.
+
+### Testing and Validation
+Successfully tested persistence across simulation restarts.
+
+| Inhabitant | Restored Q-table states |
+|---|---:|
+| A | 79 |
+| B | 97 |
+| C | 87 |
+| D | 60 |
+| E | 86 |
+
+All five inhabitants successfully restored their saved Q-tables.
+
+### Research Note
+This milestone preserves learned action values across sessions. It does not yet preserve the complete world state, all individual memories, or demonstrate artificial consciousness.
+
+### Libraries Used
+- **Pickle:** Serializes and restores Python objects.
+- **OS:** Checks whether saved learning files exist.
