@@ -200,3 +200,28 @@ This milestone preserves the computational and environmental state of the simula
 ### Libraries Used
 - **Pickle:** Saves and restores Python objects.
 - **OS:** Checks whether a saved world-state file exists.
+
+## Project NVR v0.8 — Persistent Experiences & Offline Progression
+
+### New Features
+
+- **Persistent Experiences:** Each agent saves its action history, total reward, and experience count.
+- **Persistent Learning:** Individual Q-tables are saved and restored.
+- **Offline Progression:** The world calculates elapsed time while the program is closed.
+- **Automatic Catch-up:** One minute offline corresponds to one missed simulation turn.
+- **Resource Management:** Crop regeneration is limited to a maximum of 20 crops.
+- **World Persistence:** Agent positions, hunger, thirst, food, crops, and water sources are restored.
+
+### Testing
+
+- Verified restoration of agent memories and learning.
+- Verified persistence of rewards and experience counts.
+- Verified offline progression after closing and reopening the program.
+- Verified automatic execution of missed turns.
+- Verified crop count never exceeds 20.
+
+### Research Note
+
+Offline progression reconstructs missed simulation turns when the program restarts. It does not mean the Python process continues running while closed.
+
+The agents demonstrate learning through Q-learning and retain computational records of their experiences. This is not evidence of consciousness or subjective experience.

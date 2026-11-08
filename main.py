@@ -13,7 +13,16 @@ for agent in world.agents:
     agent.load_learning()
 
 
-# Run the simulation for 100 turns
+# Recover missed turns while the program was closed
+if world.missed_turns > 0:
+    print("\n========== OFFLINE PROGRESSION ==========")
+
+    for _ in range(world.missed_turns):
+        world.step()
+
+# Run the normal simulation
+print("\n========== ACTIVE SIMULATION ==========")
+
 for _ in range(100):
     world.step()
 
@@ -82,3 +91,8 @@ for agent in world.agents:
 
     for state, actions in agent.q_table.items():
         print(state, actions)
+
+print("\n========== WORLD RESOURCE STATUS ==========")
+
+print(f"Total crops: {len(world.crops)}")
+print(f"Maximum crops: {world.max_crops}")

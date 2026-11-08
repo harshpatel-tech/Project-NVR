@@ -1,6 +1,8 @@
 import random
 import pickle
 import os
+import time
+
 
 from agent import Agent
 
@@ -11,6 +13,7 @@ class World:
         self.width = 10
         self.height = 10
         self.turn = 0
+        self.missed_turns = 0
 
 
         self.crops = {
@@ -18,6 +21,8 @@ class World:
             (2, 7), (7, 7),
             (5, 5)
         }
+
+        self.max_crops = 20
 
         self.water_sources = [(4, 4), (8, 8)]
 
@@ -34,6 +39,7 @@ class World:
 
         world_data = {
             "turn": self.turn,
+            "last_saved_at": time.time(),
             "crops": self.crops,
             "water_sources": self.water_sources,
             "agents": [
@@ -73,6 +79,18 @@ class World:
                 agent.food = saved_agent["food"]
 
             print("World state restored successfully!")
+
+            # Calculate offline progression
+            current_time = time.time()
+
+            last_saved_at = world_data.get("last_saved_at", current_time)
+
+            elapsed_seconds = current_time - last_saved_at
+
+            self.missed_turns = int(elapsed_seconds // 60)
+
+            print(f"Offline time: {elapsed_seconds / 60:.2f} minutes")
+            print(f"Missed turns: {self.missed_turns}")
 
         else:
             print("No saved world found. Starting a new world.")
@@ -188,6 +206,9 @@ class World:
         # Grow new crops every turn
 
         for _ in range(2):
+
+            if len(self.crops) >= self.max_crops:
+                break
 
             empty_positions = [
                 (x, y)

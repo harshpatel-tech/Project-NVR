@@ -22,19 +22,39 @@ class Agent:
     def save_learning(self):
         filename = f"{self.name}_learning.pkl"
 
+        agent_data = {
+            "q_table": self.q_table,
+            "memory": self.memory,
+            "total_reward": self.total_reward,
+            "experiences": self.experiences
+        }
+
         with open(filename, "wb") as file:
-            pickle.dump(self.q_table, file)
+            pickle.dump(agent_data, file)
 
     def load_learning(self):
         filename = f"{self.name}_learning.pkl"
 
         if os.path.exists(filename):
             with open(filename, "rb") as file:
-                self.q_table = pickle.load(file)
+                agent_data = pickle.load(file)
+
+            # Check whether this is the new save format
+            if "q_table" in agent_data:
+                self.q_table = agent_data["q_table"]
+                self.memory = agent_data["memory"]
+                self.total_reward = agent_data["total_reward"]
+                self.experiences = agent_data["experiences"]
+
+            # Support older save files containing only Q-tables
+            else:
+                self.q_table = agent_data
 
             print(
                 f"{self.name} restored "
-                f"{len(self.q_table)} learned states."
+                f"{len(self.q_table)} learned states, "
+                f"{len(self.memory)} memories, "
+                f"and {self.experiences} experiences."
             )
 
     def remember(self, experience):
