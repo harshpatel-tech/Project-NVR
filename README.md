@@ -174,3 +174,29 @@ This milestone preserves learned action values across sessions. It does not yet 
 ### Libraries Used
 - **Pickle:** Serializes and restores Python objects.
 - **OS:** Checks whether saved learning files exist.
+
+## Project NVR v0.7 — Persistent World State
+
+### New Features
+- Added automatic saving of each inhabitant's Q-table after every completed turn.
+- Added world-state persistence using Python Pickle.
+- Added automatic world-state restoration when the simulation starts.
+- Preserved the current simulation turn.
+- Preserved crop locations and water sources.
+- Preserved individual agent positions.
+- Preserved hunger, thirst and stored food.
+- Implemented automatic world saving after every completed turn.
+- Removed repetitive save confirmation messages from the terminal.
+
+### Testing and Validation
+- Successfully tested restoration across simulation restarts.
+- Verified that the simulation continued from Turn 401 instead of restarting at Turn 1.
+- Verified restoration of all five inhabitants' positions and survival conditions.
+- Confirmed that automatic saving works during simulation execution.
+
+### Research Note
+This milestone preserves the computational and environmental state of the simulation. It does not demonstrate artificial consciousness or subjective experience.
+
+### Libraries Used
+- **Pickle:** Saves and restores Python objects.
+- **OS:** Checks whether a saved world-state file exists.

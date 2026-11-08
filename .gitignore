@@ -4,6 +4,7 @@ __pycache__/
 
 # Generated learning data
 *_learning.pkl
+world_state.pkl
 
 # Virtual environment
 .venv/

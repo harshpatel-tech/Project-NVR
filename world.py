@@ -1,5 +1,7 @@
-
 import random
+import pickle
+import os
+
 from agent import Agent
 
 
@@ -27,6 +29,53 @@ class World:
             Agent("D", 9, 9),
             Agent("E", 5, 0)
         ]
+
+    def save_world(self):
+
+        world_data = {
+            "turn": self.turn,
+            "crops": self.crops,
+            "water_sources": self.water_sources,
+            "agents": [
+                {
+                    "name": agent.name,
+                    "x": agent.x,
+                    "y": agent.y,
+                    "hunger": agent.hunger,
+                    "thirst": agent.thirst,
+                    "food": agent.food
+                }
+                for agent in self.agents
+            ]
+        }
+
+        with open("world_state.pkl", "wb") as file:
+            pickle.dump(world_data, file)
+
+        # World state saved silently.
+
+    def load_world(self):
+
+        if os.path.exists("world_state.pkl"):
+
+            with open("world_state.pkl", "rb") as file:
+                world_data = pickle.load(file)
+
+            self.turn = world_data["turn"]
+            self.crops = world_data["crops"]
+            self.water_sources = world_data["water_sources"]
+
+            for agent, saved_agent in zip(self.agents, world_data["agents"]):
+                agent.x = saved_agent["x"]
+                agent.y = saved_agent["y"]
+                agent.hunger = saved_agent["hunger"]
+                agent.thirst = saved_agent["thirst"]
+                agent.food = saved_agent["food"]
+
+            print("World state restored successfully!")
+
+        else:
+            print("No saved world found. Starting a new world.")
 
     def find_nearest_crop(self, x, y, exclude_current=False):
 
@@ -152,3 +201,10 @@ class World:
                 self.crops.add(new_crop)
 
                 print("A new crop has grown!")
+
+        # Save each inhabitant's learning
+        for agent in self.agents:
+            agent.save_learning()
+
+        # Save the world state
+        self.save_world()

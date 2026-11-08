@@ -1,15 +1,25 @@
+
 from collections import Counter
 from world import World
 
 
+# Create and restore the world
 world = World()
+world.load_world()
 
+
+# Restore each inhabitant's learned knowledge
 for agent in world.agents:
     agent.load_learning()
 
-# Run the simulation
+
+# Run the simulation for 100 turns
 for _ in range(100):
     world.step()
+
+
+# Display Q-table information
+print("\n========== LEARNING STATES ==========")
 
 for agent in world.agents:
     print(
@@ -17,9 +27,8 @@ for agent in world.agents:
         f"{len(agent.q_table)} Q-table states"
     )
 
-for agent in world.agents:
-    agent.save_learning()
 
+# Display action summary
 print("\n========== ACTION SUMMARY ==========")
 
 for agent in world.agents:
@@ -30,6 +39,8 @@ for agent in world.agents:
 
     print(f"\n{agent.name}: {dict(action_counts)}")
 
+
+# Display learning summary
 print("\n========== LEARNING SUMMARY ==========")
 
 for agent in world.agents:
@@ -39,6 +50,8 @@ for agent in world.agents:
         f"Experiences = {agent.experiences}"
     )
 
+
+# Display final survival status
 print("\n========== FINAL SURVIVAL STATUS ==========")
 
 for agent in world.agents:
@@ -50,6 +63,7 @@ for agent in world.agents:
         f"Food: {agent.food}"
     )
 
+
 # Display individual memories
 print("\n========== INHABITANT MEMORIES ==========")
 
@@ -59,9 +73,12 @@ for agent in world.agents:
     for experience in agent.show_memory():
         print(experience)
 
+
+# Display Q-tables
 print("\n========== Q-TABLES ==========")
 
 for agent in world.agents:
     print(f"\nQ-Table of {agent.name}:")
+
     for state, actions in agent.q_table.items():
         print(state, actions)
