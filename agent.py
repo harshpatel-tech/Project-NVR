@@ -1,4 +1,6 @@
 import random
+import pickle
+import os
 
 class Agent:
     def __init__(self, name, x, y):
@@ -16,6 +18,24 @@ class Agent:
         self.learning_rate = 0.1
         self.discount_factor = 0.9
         self.epsilon = 0.2
+
+    def save_learning(self):
+        filename = f"{self.name}_learning.pkl"
+
+        with open(filename, "wb") as file:
+            pickle.dump(self.q_table, file)
+
+    def load_learning(self):
+        filename = f"{self.name}_learning.pkl"
+
+        if os.path.exists(filename):
+            with open(filename, "rb") as file:
+                self.q_table = pickle.load(file)
+
+            print(
+                f"{self.name} restored "
+                f"{len(self.q_table)} learned states."
+            )
 
     def remember(self, experience):
         self.memory.append(experience)
