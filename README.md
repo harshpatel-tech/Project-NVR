@@ -117,3 +117,31 @@ Planned improvements:
 **Research note:** This version demonstrates basic environmental perception and reward-based action selection. It does not demonstrate consciousness or human-like intelligence.
 
 **Next milestone — v0.5:** Improve food-seeking behaviour and survival decisions.
+
+## Project NVR v0.5 — Improved Survival Behaviour
+
+### New Features
+- Improved hunger-based eating decisions.
+- Inhabitants prioritize survival needs based on hunger and thirst.
+- Improved movement towards nearby crops and water sources.
+- Crop growth increased to 2 new crops per turn.
+- Hunger recovery increased from 4 to 6 when eating.
+- Thirst recovery increased from 4 to 6 when drinking.
+- Improved survival stability over longer simulations.
+
+### Testing and Validation
+- Conducted multiple 100-turn simulation runs.
+- Tested survival behaviour across 5 independent inhabitants.
+- Completed 4 repeated validation runs.
+- All 20 agent-runs maintained relatively low hunger and thirst levels.
+- Highest observed hunger: 6.
+- Highest observed thirst: 5.
+
+### Observations
+- Inhabitants can repeatedly gather food and water.
+- Survival behaviour is more stable than in v0.4.
+- Some inhabitants frequently gather near water sources.
+- Further experiments are needed to understand resource-seeking and movement patterns.
+
+### Research Note
+Project NVR currently uses a simplified environment and tabular Q-learning. These experiments demonstrate basic experience-based decision-making and resource management. They do not establish artificial consciousness or subjective experience.

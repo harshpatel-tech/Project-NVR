@@ -44,6 +44,17 @@ class World:
             abs(crop[0] - x) + abs(crop[1] - y)
         )
 
+    def find_nearest_water(self, x, y):
+
+        if not self.water_sources:
+            return None
+
+        return min(
+            self.water_sources,
+            key=lambda water:
+            abs(water[0] - x) + abs(water[1] - y)
+        )
+
     def step(self):
 
         self.turn += 1
@@ -62,11 +73,11 @@ class World:
             reward = 0
             if action == "eat":
                 agent.food -= 1
-                agent.hunger = max(0, agent.hunger - 4)
+                agent.hunger = max(0, agent.hunger - 6)
                 reward = 5
 
             elif action == "drink":
-                agent.thirst = max(0, agent.thirst - 4)
+                agent.thirst = max(0, agent.thirst - 6)
                 reward = 5
 
             elif action == "harvest":
@@ -74,7 +85,28 @@ class World:
                 agent.food += 1
                 reward = 5
 
-            elif action in ("move", "move_to_water"):
+            elif action == "move":
+                crop_before = self.find_nearest_crop(agent.x, agent.y)
+
+                old_distance = abs(agent.x - crop_before[0]) + abs(agent.y - crop_before[1])
+
+                agent.x, agent.y = target
+
+                crop_after = self.find_nearest_crop(agent.x, agent.y)
+
+                if crop_after is not None:
+                    new_distance = abs(agent.x - crop_after[0]) + abs(agent.y - crop_after[1])
+
+                    if new_distance < old_distance:
+                        reward = 2
+                    elif new_distance > old_distance:
+                        reward = -1
+                    else:
+                        reward = 0
+                else:
+                    reward = 0
+
+            elif action == "move_to_water":
                 agent.x, agent.y = target
                 reward = 1
 
@@ -97,15 +129,16 @@ class World:
 
             print(
                 f"{agent.name} performs {action} | "
-                f"Thirst: {agent.thirst} | "
                 f"Position: ({agent.x}, {agent.y}) | "
                 f"Hunger: {agent.hunger} | "
+                f"Thirst: {agent.thirst} | "
                 f"Food: {agent.food} | "
                 f"Reward: {reward}"
             )
 
+        # Grow new crops every turn
 
-        if self.turn % 5 == 0:
+        for _ in range(2):
 
             empty_positions = [
                 (x, y)

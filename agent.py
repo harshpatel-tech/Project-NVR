@@ -40,11 +40,16 @@ class Agent:
         else:
             food_state = "empty"
 
-        environment_state = self.observe_environment(world)
-        water_state = self.observe_water(world)
+        crop_distance = self.observe_environment(world)
+        water_distance = self.observe_water(world)
 
-        return (hunger_state, thirst_state, food_state, environment_state, water_state)
-
+        return (
+            hunger_state,
+            thirst_state,
+            food_state,
+            crop_distance,
+            water_distance
+        )
     def observe_environment(self, world):
 
         target = world.find_nearest_crop(
@@ -54,38 +59,34 @@ class Agent:
         )
 
         if target is None:
-            return "none"
+            return None
 
         tx, ty = target
 
         distance = abs(self.x - tx) + abs(self.y - ty)
 
-        if distance <= 2:
-            return "near"
-
-        return "far"
+        return distance
 
     def observe_water(self, world):
 
-        if not world.water_sources:
-            return "none"
-
-        nearest_water = min(
-            world.water_sources,
-            key=lambda water: abs(self.x - water[0]) + abs(self.y - water[1])
+        nearest_water = world.find_nearest_water(
+            self.x,
+            self.y
         )
 
-        distance = abs(self.x - nearest_water[0]) + abs(self.y - nearest_water[1])
+        if nearest_water is None:
+            return None
 
-        if distance <= 2:
-            return "near"
+        wx, wy = nearest_water
 
-        return "far"
+        distance = abs(self.x - wx) + abs(self.y - wy)
+
+        return distance
 
     def get_available_actions(self, world):
         actions = ["wait"]
 
-        if self.food > 0:
+        if self.food > 0 and self.hunger >= 5:
             actions.append("eat")
 
         if (self.x, self.y) in world.crops and self.food < 2:
@@ -94,16 +95,16 @@ class Agent:
         target = world.find_nearest_crop(
             self.x,
             self.y,
-            exclude_current=(self.food >= 2)
+            exclude_current=True
         )
 
-        if target:
+        if target is not None and self.food < 2:
             actions.append("move")
 
-        if self.thirst >= 3 and (self.x, self.y) in world.water_sources:
+        if self.thirst >= 5 and (self.x, self.y) in world.water_sources:
             actions.append("drink")
 
-        if self.thirst >= 3 and world.water_sources:
+        if self.thirst >= 5 and world.water_sources:
             if (self.x, self.y) not in world.water_sources:
                 actions.append("move_to_water")
         return actions
@@ -152,25 +153,63 @@ class Agent:
     def choose_action(self, world):
 
         state = self.get_state(world)
-
         actions = self.get_available_actions(world)
 
         action = self.choose_q_action(state, actions)
 
-        if self.thirst >= 5:
-            if "move_to_water" in actions:
+        # Immediate survival actions
+
+        if self.thirst >= 5 and (self.x, self.y) in world.water_sources:
+            action = "drink"
+
+        elif self.hunger >= 5 and self.food > 0:
+            action = "eat"
+
+        elif self.hunger >= 5 and (self.x, self.y) in world.crops:
+            action = "harvest"
+
+        else:
+            crop = world.find_nearest_crop(self.x, self.y)
+            water = world.find_nearest_water(self.x, self.y)
+
+            crop_distance = float("inf")
+            water_distance = float("inf")
+
+            if crop is not None:
+                crop_distance = abs(self.x - crop[0]) + abs(self.y - crop[1])
+
+            if water is not None:
+                water_distance = abs(self.x - water[0]) + abs(self.y - water[1])
+
+            hunger_urgency = self.hunger - crop_distance
+            thirst_urgency = self.thirst - water_distance
+
+            if self.thirst >= 5 and (
+                    thirst_urgency > hunger_urgency
+                    or (
+                            thirst_urgency == hunger_urgency
+                            and water_distance < crop_distance
+                    )
+            ):
                 action = "move_to_water"
 
-            elif "drink" in actions:
-                action = "drink"
+            elif self.hunger >= 5:
+                if "harvest" in actions:
+                    action = "harvest"
+                elif "move" in actions:
+                    action = "move"
+
+        # Water movement
 
         if action == "move_to_water":
-            nearest_water = min(
-                world.water_sources,
-                key=lambda water: abs(self.x - water[0]) + abs(self.y - water[1])
-            )
+
+            nearest_water = world.find_nearest_water(self.x, self.y)
+
+            if nearest_water is None:
+                return "wait", None
 
             wx, wy = nearest_water
+
             new_x = self.x
             new_y = self.y
 
@@ -184,6 +223,8 @@ class Agent:
                 new_y -= 1
 
             return "move_to_water", (new_x, new_y)
+
+        # Action execution
 
         if action == "drink":
             return "drink", None
@@ -199,7 +240,7 @@ class Agent:
             target = world.find_nearest_crop(
                 self.x,
                 self.y,
-                exclude_current=(self.food >= 2)
+                exclude_current=True
             )
 
             if target:
