@@ -1,2 +1,9 @@
+# Python cache files
+__pycache__/
+*.pyc
+
 # Generated learning data
 *_learning.pkl
+
+# Virtual environment
+.venv/
