@@ -1,20 +1,23 @@
+
 import random
 import pickle
 import os
 import time
-
 
 from agent import Agent
 
 
 class World:
 
-    def __init__(self):
+    def __init__(self, save_dir=".", observation_mode="directional"):
+        self.save_dir = save_dir
+        os.makedirs(self.save_dir, exist_ok=True)
+
         self.width = 10
         self.height = 10
         self.turn = 0
         self.missed_turns = 0
-
+        self.death_penalty = 30
 
         self.crops = {
             (2, 2), (7, 2),
@@ -26,13 +29,12 @@ class World:
 
         self.water_sources = [(4, 4), (8, 8)]
 
-
         self.agents = [
-            Agent("A", 0, 0),
-            Agent("B", 9, 0),
-            Agent("C", 0, 9),
-            Agent("D", 9, 9),
-            Agent("E", 5, 0)
+            Agent("A", 0, 0, self.save_dir, observation_mode),
+            Agent("B", 9, 0, self.save_dir, observation_mode),
+            Agent("C", 0, 9, self.save_dir, observation_mode),
+            Agent("D", 9, 9, self.save_dir, observation_mode),
+            Agent("E", 5, 0, self.save_dir, observation_mode)
         ]
 
     def save_world(self):
@@ -49,41 +51,58 @@ class World:
                     "y": agent.y,
                     "hunger": agent.hunger,
                     "thirst": agent.thirst,
-                    "food": agent.food
+                    "food": agent.food,
+                    "alive": agent.alive,
+                    "death_turn": agent.death_turn,
+                    "death_cause": agent.death_cause,
+                    "current_goal": agent.current_goal
                 }
                 for agent in self.agents
             ]
         }
 
-        with open("world_state.pkl", "wb") as file:
-            pickle.dump(world_data, file)
+        filename = os.path.join(
+            self.save_dir, "world_state.pkl"
+        )
 
-        # World state saved silently.
+        with open(filename, "wb") as file:
+            pickle.dump(world_data, file)
 
     def load_world(self):
 
-        if os.path.exists("world_state.pkl"):
+        filename = os.path.join(
+            self.save_dir, "world_state.pkl"
+        )
 
-            with open("world_state.pkl", "rb") as file:
+        if os.path.exists(filename):
+
+            with open(filename, "rb") as file:
                 world_data = pickle.load(file)
 
             self.turn = world_data["turn"]
             self.crops = world_data["crops"]
             self.water_sources = world_data["water_sources"]
 
-            for agent, saved_agent in zip(self.agents, world_data["agents"]):
+            for agent, saved_agent in zip(
+                self.agents, world_data["agents"]
+            ):
                 agent.x = saved_agent["x"]
                 agent.y = saved_agent["y"]
                 agent.hunger = saved_agent["hunger"]
                 agent.thirst = saved_agent["thirst"]
                 agent.food = saved_agent["food"]
+                agent.alive = saved_agent.get("alive", True)
+                agent.death_turn = saved_agent.get("death_turn")
+                agent.death_cause = saved_agent.get("death_cause")
+                agent.current_goal = saved_agent.get("current_goal")
 
             print("World state restored successfully!")
 
-            # Calculate offline progression
             current_time = time.time()
 
-            last_saved_at = world_data.get("last_saved_at", current_time)
+            last_saved_at = world_data.get(
+                "last_saved_at", current_time
+            )
 
             elapsed_seconds = current_time - last_saved_at
 
@@ -130,59 +149,119 @@ class World:
 
         for agent in self.agents:
 
+            if not agent.alive:
+                continue
+
+            # Record needs before natural deterioration
+            previous_need = agent.hunger + agent.thirst
+
+            # Natural deterioration happens before the decision
             agent.hunger += 1
             agent.thirst += 1
 
+            # Record the state in which the decision is made
             previous_state = agent.get_state(self)
 
             action, target = agent.choose_action(self)
+            if (agent.x, agent.y) in self.water_sources:
+                state = agent.get_state(self)
 
-            reward = 0
+                print(
+                    f"DEBUG | {agent.name} | "
+                    f"Water position: {(agent.x, agent.y)} | "
+                    f"Action: {action} | "
+                    f"Thirst: {agent.thirst} | "
+                    f"Q-values: {agent.q_table.get(state, {})}"
+                )
+
+            # Execute the chosen action
+
             if action == "eat":
-                agent.food -= 1
-                agent.hunger = max(0, agent.hunger - 6)
-                reward = 5
+
+                if agent.food > 0:
+                    agent.food -= 1
+                    agent.hunger = max(0, agent.hunger - 6)
 
             elif action == "drink":
-                agent.thirst = max(0, agent.thirst - 6)
-                reward = 5
+
+                if (agent.x, agent.y) in self.water_sources:
+                    agent.thirst = max(0, agent.thirst - 6)
 
             elif action == "harvest":
-                self.crops.remove((agent.x, agent.y))
-                agent.food += 1
-                reward = 5
 
-            elif action == "move":
-                crop_before = self.find_nearest_crop(agent.x, agent.y)
+                if (agent.x, agent.y) in self.crops and agent.food < 2:
+                    self.crops.remove((agent.x, agent.y))
+                    agent.food += 1
 
-                old_distance = abs(agent.x - crop_before[0]) + abs(agent.y - crop_before[1])
+            elif action == "move_up":
 
-                agent.x, agent.y = target
+                if agent.y > 0:
+                    agent.y -= 1
 
-                crop_after = self.find_nearest_crop(agent.x, agent.y)
+            elif action == "move_down":
 
-                if crop_after is not None:
-                    new_distance = abs(agent.x - crop_after[0]) + abs(agent.y - crop_after[1])
+                if agent.y < self.height - 1:
+                    agent.y += 1
 
-                    if new_distance < old_distance:
-                        reward = 2
-                    elif new_distance > old_distance:
-                        reward = -1
-                    else:
-                        reward = 0
-                else:
-                    reward = 0
+            elif action == "move_left":
 
-            elif action == "move_to_water":
-                agent.x, agent.y = target
-                reward = 1
+                if agent.x > 0:
+                    agent.x -= 1
+
+            elif action == "move_right":
+
+                if agent.x < self.width - 1:
+                    agent.x += 1
 
             elif action == "wait":
-                reward = -1
+                pass
 
+            # Calculate reward
+            current_need = agent.hunger + agent.thirst
+
+            # Reward reflects the total change in needs this turn
+            reward = previous_need - current_need
+
+            # Check for permanent death
+            died_this_turn = False
+
+            if agent.hunger >= agent.max_hunger:
+
+                agent.alive = False
+                agent.death_turn = self.turn
+                agent.death_cause = "hunger"
+
+                died_this_turn = True
+
+                print(
+                    f"{agent.name} has permanently died from hunger."
+                )
+
+            elif agent.thirst >= agent.max_thirst:
+
+                agent.alive = False
+                agent.death_turn = self.turn
+                agent.death_cause = "thirst"
+
+                died_this_turn = True
+
+                print(
+                    f"{agent.name} has permanently died from thirst."
+                )
+
+            # Death carries a negative learning consequence
+            if died_this_turn:
+                reward -= self.death_penalty
+
+            # Observe the resulting state
             next_state = agent.get_state(self)
-            next_actions = agent.get_available_actions(self)
 
+            if agent.alive:
+                next_actions = agent.get_available_actions(self)
+            else:
+                next_actions = []
+
+            # Update Q-learning
             agent.update_q_table(
                 previous_state,
                 action,
@@ -190,9 +269,12 @@ class World:
                 next_state,
                 next_actions
             )
+
             agent.learn(reward)
 
-            agent.remember(f"Turn {self.turn}: {action}")
+            agent.remember(
+                f"Turn {self.turn}: {action}"
+            )
 
             print(
                 f"{agent.name} performs {action} | "
@@ -218,6 +300,7 @@ class World:
             ]
 
             if empty_positions:
+
                 new_crop = random.choice(empty_positions)
                 self.crops.add(new_crop)
 

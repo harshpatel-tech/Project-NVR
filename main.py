@@ -3,44 +3,55 @@ from collections import Counter
 from world import World
 
 
-# Create and restore the world
-world = World()
-world.load_world()
+# ==========================================
+# PROJECT NVR v0.9
+# ISOLATED SURVIVAL VALIDATION
+# ==========================================
+
+# Create a fresh world in a separate save directory
+world = World(save_dir="v0.9_60_turn_validation")
+
+# Do not restore an old world or old Q-tables.
+# All five inhabitants start with fresh learning.
 
 
-# Restore each inhabitant's learned knowledge
-for agent in world.agents:
-    agent.load_learning()
+# ==========================================
+# RUN SIMULATION
+# ==========================================
 
+print("\n========== PROJECT NVR v0.9 ==========")
+print("Fresh survival validation")
+print("Five independent inhabitants")
 
-# Recover missed turns while the program was closed
-if world.missed_turns > 0:
-    print("\n========== OFFLINE PROGRESSION ==========")
-
-    for _ in range(world.missed_turns):
-        world.step()
-
-# Run the normal simulation
 print("\n========== ACTIVE SIMULATION ==========")
 
 for _ in range(100):
     world.step()
 
 
-# Display Q-table information
-print("\n========== LEARNING STATES ==========")
+# ==========================================
+# LEARNING SUMMARY
+# ==========================================
+
+print("\n========== LEARNING SUMMARY ==========")
 
 for agent in world.agents:
     print(
-        f"{agent.name}: "
-        f"{len(agent.q_table)} Q-table states"
+        f"{agent.name} | "
+        f"Q-table states: {len(agent.q_table)} | "
+        f"Experiences: {agent.experiences} | "
+        f"Total reward: {agent.total_reward}"
     )
 
 
-# Display action summary
+# ==========================================
+# ACTION SUMMARY
+# ==========================================
+
 print("\n========== ACTION SUMMARY ==========")
 
 for agent in world.agents:
+
     action_counts = Counter(
         experience.split(": ", 1)[1]
         for experience in agent.memory
@@ -49,23 +60,18 @@ for agent in world.agents:
     print(f"\n{agent.name}: {dict(action_counts)}")
 
 
-# Display learning summary
-print("\n========== LEARNING SUMMARY ==========")
+# ==========================================
+# SURVIVAL STATUS
+# ==========================================
 
-for agent in world.agents:
-    print(
-        f"{agent.name}: "
-        f"Total Reward = {agent.total_reward}, "
-        f"Experiences = {agent.experiences}"
-    )
-
-
-# Display final survival status
 print("\n========== FINAL SURVIVAL STATUS ==========")
 
 for agent in world.agents:
     print(
         f"{agent.name} | "
+        f"Alive: {agent.alive} | "
+        f"Death cause: {agent.death_cause} | "
+        f"Death turn: {agent.death_turn} | "
         f"Position: ({agent.x}, {agent.y}) | "
         f"Hunger: {agent.hunger} | "
         f"Thirst: {agent.thirst} | "
@@ -73,26 +79,30 @@ for agent in world.agents:
     )
 
 
-# Display individual memories
+# ==========================================
+# WORLD RESOURCE STATUS
+# ==========================================
+
+print("\n========== WORLD RESOURCE STATUS ==========")
+
+print(f"Total crops: {len(world.crops)}")
+print(f"Maximum crops: {world.max_crops}")
+
+print(f"Water sources: {len(world.water_sources)}")
+
+
+# ==========================================
+# INHABITANT MEMORIES
+# ==========================================
+
 print("\n========== INHABITANT MEMORIES ==========")
 
 for agent in world.agents:
+
     print(f"\nMemory of {agent.name}:")
 
     for experience in agent.show_memory():
         print(experience)
 
 
-# Display Q-tables
-print("\n========== Q-TABLES ==========")
-
-for agent in world.agents:
-    print(f"\nQ-Table of {agent.name}:")
-
-    for state, actions in agent.q_table.items():
-        print(state, actions)
-
-print("\n========== WORLD RESOURCE STATUS ==========")
-
-print(f"Total crops: {len(world.crops)}")
-print(f"Maximum crops: {world.max_crops}")
+print("\n========== VALIDATION RUN COMPLETE ==========")

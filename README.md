@@ -225,3 +225,36 @@ This milestone preserves the computational and environmental state of the simula
 Offline progression reconstructs missed simulation turns when the program restarts. It does not mean the Python process continues running while closed.
 
 The agents demonstrate learning through Q-learning and retain computational records of their experiences. This is not evidence of consciousness or subjective experience.
+
+
+## v0.9 — Extended Survival Experiment
+
+### Experiment configuration
+- Five independent inhabitants (A–E).
+- Hunger and thirst death thresholds increased from 30 to 60.
+- Extended hunger and thirst state categories.
+- Original Q-learning algorithm and reward system retained.
+- No hardcoded survival instructions.
+
+### Results
+- A, B, C and E died on turn 60.
+- D died on turn 64.
+- D successfully discovered and used a water source.
+- D performed 2 drinking actions, 3 harvesting actions and 3 eating actions.
+- All inhabitants accumulated additional experiences.
+- All five inhabitants developed larger Q-tables.
+
+### Important observation
+D's Q-value for drinking increased to 0.1 after its first successful drinking experience.
+
+This demonstrates an immediate learning update following a successful action. It does not yet establish long-term survival strategies or consciousness.
+
+### Research conclusion
+Providing more opportunities for experience increased the number of learned states, but did not produce reliable survival.
+
+Further investigation is needed to determine whether inhabitants can retain and reuse successful experiences.
+
+### Limitations
+- One stochastic experiment.
+- No controlled multi-run statistical comparison.
+- Survival behaviour has not yet been established.
