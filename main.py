@@ -1,26 +1,39 @@
+
+import random
 from collections import Counter
+
 from world import World
 
 
 # ==========================================
-# PROJECT NVR v0.10
-# ISOLATED SURVIVAL VALIDATION
+# PROJECT NVR v0.11
+# EXPERIENCE REPLAY SURVIVAL VALIDATION
 # ==========================================
 
-# Create a fresh world in a separate save directory
-world = World(save_dir="v0.10_grouped_reward_timing_validation")
+# Fixed seed makes this experiment reproducible.
+# Different seeds will be tested in later validation.
 
-# Do not restore an old world or old Q-tables.
-# All five inhabitants start with fresh learning.
+RANDOM_SEED = 42
+random.seed(RANDOM_SEED)
+
+world = World(
+    save_dir="v0.11_experience_replay_validation",
+    observation_mode="directional_grouped",
+    restore=False
+)
 
 
 # ==========================================
 # RUN SIMULATION
 # ==========================================
 
-print("\n========== PROJECT NVR v0.10 ==========")
+print("\n========== PROJECT NVR v0.11 ==========")
+
 print("Fresh survival validation")
 print("Five independent inhabitants")
+print("Bounded reverse experience replay")
+
+print(f"Random seed: {RANDOM_SEED}")
 
 print("\n========== ACTIVE SIMULATION ==========")
 
@@ -35,10 +48,12 @@ for _ in range(100):
 print("\n========== LEARNING SUMMARY ==========")
 
 for agent in world.agents:
+
     print(
         f"{agent.name} | "
         f"Q-table states: {len(agent.q_table)} | "
         f"Experiences: {agent.experiences} | "
+        f"Replay records: {len(agent.replay_buffer)} | "
         f"Total reward: {agent.total_reward}"
     )
 
@@ -58,8 +73,9 @@ for agent in world.agents:
 
     print(f"\n{agent.name}: {dict(action_counts)}")
 
+
 # ==========================================
-# FOOD ACTION SUMMARY (v0.10)
+# FOOD ACTION SUMMARY
 # ==========================================
 
 print("\n========== FOOD ACTION SUMMARY ==========")
@@ -74,17 +90,32 @@ for agent in world.agents:
         f"Eats: {food_counts['eat']}"
     )
 
+
 # ==========================================
-# FOOD Q-VALUE ANALYSIS (v0.10)
+# WATER ACTION SUMMARY
 # ==========================================
 
-print("\n========== FOOD Q-VALUE ANALYSIS ==========")
+print("\n========== WATER ACTION SUMMARY ==========")
+
+for agent in world.agents:
+
+    print(
+        f"{agent.name} | "
+        f"Drinks: {world.drink_action_counts[agent.name]}"
+    )
+
+
+# ==========================================
+# RESOURCE Q-VALUE ANALYSIS
+# ==========================================
+
+print("\n========== RESOURCE Q-VALUE ANALYSIS ==========")
 
 for agent in world.agents:
 
     print(f"\n{agent.name}:")
 
-    for action in ["harvest", "eat"]:
+    for action in ["harvest", "eat", "drink"]:
 
         values = [
             state_actions[action]
@@ -93,24 +124,28 @@ for agent in world.agents:
         ]
 
         changed_values = [
-            value for value in values if value != 0
+            value
+            for value in values
+            if value != 0
         ]
 
         print(
             f"{action} | "
             f"Stored states: {len(values)} | "
             f"Changed values: {len(changed_values)} | "
-            f"Actual values: {[round(v, 3) for v in changed_values]}"
+            f"Actual values: "
+            f"{[round(v, 3) for v in changed_values]}"
         )
 
 
 # ==========================================
-# SURVIVAL STATUS
+# FINAL SURVIVAL STATUS
 # ==========================================
 
 print("\n========== FINAL SURVIVAL STATUS ==========")
 
 for agent in world.agents:
+
     print(
         f"{agent.name} | "
         f"Alive: {agent.alive} | "

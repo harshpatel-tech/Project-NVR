@@ -308,3 +308,90 @@ However, reliable long-term survival was not achieved.
 
 ### Next Milestone — v0.11
 Investigate whether experience replay can improve learning and allow stored experiences to influence future action values more effectively.
+
+## Project NVR v0.11 — Experience Replay and Learning Pipeline Validation
+
+### Objective
+
+The objective of v0.11 was to improve and validate the inhabitants' learning pipeline by introducing an experience replay mechanism.
+
+This version builds upon the grouped observation and reward-timing work introduced in v0.10.
+
+The experiment focused on checking whether inhabitants could learn from stored experiences and whether this improved their survival behaviour.
+
+### Environment Configuration
+
+- World size: 10 × 10
+- Number of inhabitants: 5 (A, B, C, D, E)
+- Initial crop locations: (2,2), (7,2), (2,7), (7,7), (5,5)
+- Maximum crops: 20
+- Water sources: (4,4), (8,8)
+- Configured simulation duration: 100 turns
+- Random seed: 42
+
+### Survival System
+
+Each inhabitant had:
+
+- Hunger
+- Thirst
+- Food inventory
+- Independent Q-table
+- Individual learning experiences
+- Independent decision-making
+
+Survival rules:
+
+- Hunger increases by 1 per turn.
+- Thirst increases by 1 per turn.
+- Eating reduces hunger by 6.
+- Drinking reduces thirst by 6.
+- An inhabitant dies permanently when hunger or thirst reaches 60.
+
+Available actions:
+
+- Wait
+- Move up, down, left, or right
+- Harvest
+- Eat
+- Drink
+
+### Learning Configuration
+
+The Q-learning system used the following parameters:
+
+| Parameter | Value |
+|---|---:|
+| Learning rate | 0.1 |
+| Discount factor | 0.9 |
+| Exploration rate (epsilon) | 0.2 |
+| Replay window | 20 |
+| Maximum replay buffer | 1,000 |
+
+### Major Implementation Changes
+
+**1. Experience Replay**
+
+Introduced a replay buffer to retain previous learning experiences.
+
+This allows inhabitants to reuse stored experiences instead of relying exclusively on their most recent decisions.
+
+**2. Q-value Update Pipeline**
+
+Introduced a shared Q-value update mechanism through `_apply_q_update()`.
+
+This provides a consistent way to update Q-values using stored experiences.
+
+**3. Experience Recording**
+
+Introduced `_record_experience()` to record learning experiences for later replay.
+
+**4. Terminal Transition Handling**
+
+Introduced `complete_terminal_transition()` to handle learning updates when an inhabitant dies.
+
+The purpose was to ensure that the final experience is also considered during learning.
+
+**5. Reward Timing**
+
+Continued developing the reward-timing system

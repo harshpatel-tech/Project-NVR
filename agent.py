@@ -1,3 +1,4 @@
+
 import random
 import pickle
 import os
@@ -40,9 +41,17 @@ class Agent:
         self.learning_rate = 0.1
         self.discount_factor = 0.9
         self.epsilon = 0.2
+
         self.pending_transition = None
 
-    # Save learning data
+        # Bounded experience replay
+        self.replay_buffer = []
+        self.replay_window = 20
+        self.max_replay_buffer = 1000
+
+    # ==========================================
+    # SAVE LEARNING DATA
+    # ==========================================
 
     def save_learning(self):
 
@@ -55,13 +64,20 @@ class Agent:
             "q_table": self.q_table,
             "memory": self.memory,
             "total_reward": self.total_reward,
-            "experiences": self.experiences
+            "experiences": self.experiences,
+            "pending_transition": self.pending_transition,
+            "replay_buffer": self.replay_buffer,
+            "learning_rate": self.learning_rate,
+            "discount_factor": self.discount_factor,
+            "epsilon": self.epsilon
         }
 
         with open(filename, "wb") as file:
             pickle.dump(agent_data, file)
 
-    # Load learning data
+    # ==========================================
+    # LOAD LEARNING DATA
+    # ==========================================
 
     def load_learning(self):
 
@@ -70,29 +86,56 @@ class Agent:
             f"{self.name}_learning.pkl"
         )
 
-        if os.path.exists(filename):
+        if not os.path.exists(filename):
+            return False
 
-            with open(filename, "rb") as file:
-                agent_data = pickle.load(file)
+        with open(filename, "rb") as file:
+            agent_data = pickle.load(file)
 
-            if "q_table" in agent_data:
+        if "q_table" in agent_data:
 
-                self.q_table = agent_data["q_table"]
-                self.memory = agent_data["memory"]
-                self.total_reward = agent_data["total_reward"]
-                self.experiences = agent_data["experiences"]
+            self.q_table = agent_data.get("q_table", {})
+            self.memory = agent_data.get("memory", [])
+            self.total_reward = agent_data.get("total_reward", 0)
+            self.experiences = agent_data.get("experiences", 0)
 
-            else:
-                self.q_table = agent_data
-
-            print(
-                f"{self.name} restored "
-                f"{len(self.q_table)} learned states, "
-                f"{len(self.memory)} memories, "
-                f"and {self.experiences} experiences."
+            self.pending_transition = agent_data.get(
+                "pending_transition"
             )
 
-    # Memory system
+            self.replay_buffer = agent_data.get(
+                "replay_buffer", []
+            )
+
+            self.learning_rate = agent_data.get(
+                "learning_rate", self.learning_rate
+            )
+
+            self.discount_factor = agent_data.get(
+                "discount_factor", self.discount_factor
+            )
+
+            self.epsilon = agent_data.get(
+                "epsilon", self.epsilon
+            )
+
+        else:
+            # Compatibility with older Q-table-only files
+            self.q_table = agent_data
+
+        print(
+            f"{self.name} restored "
+            f"{len(self.q_table)} learned states, "
+            f"{len(self.memory)} memories, "
+            f"{self.experiences} experiences, "
+            f"and {len(self.replay_buffer)} replay records."
+        )
+
+        return True
+
+    # ==========================================
+    # MEMORY SYSTEM
+    # ==========================================
 
     def remember(self, experience):
 
@@ -102,7 +145,9 @@ class Agent:
 
         return self.memory
 
-    # Categorize hunger and thirst
+    # ==========================================
+    # CATEGORIZE HUNGER AND THIRST
+    # ==========================================
 
     def categorize_need(self, value):
 
@@ -133,24 +178,29 @@ class Agent:
         else:
             return "near_death"
 
-    # Observe current state
+    # ==========================================
+    # OBSERVE CURRENT STATE
+    # ==========================================
 
     def get_state(self, world):
 
         hunger_state = self.categorize_need(self.hunger)
-
         thirst_state = self.categorize_need(self.thirst)
 
         food_state = self.food
 
         crop_distance = self.observe_environment(world)
-
         water_distance = self.observe_water(world)
 
         if self.observation_mode == "directional_grouped":
-            crop_distance = self.categorize_distance(crop_distance)
 
-            water_distance = self.categorize_distance(water_distance)
+            crop_distance = self.categorize_distance(
+                crop_distance
+            )
+
+            water_distance = self.categorize_distance(
+                water_distance
+            )
 
         nearest_crop = world.find_nearest_crop(
             self.x,
@@ -188,7 +238,10 @@ class Agent:
             east_blocked
         )
 
-        if self.observation_mode in ("directional", "directional_grouped"):
+        if self.observation_mode in (
+            "directional",
+            "directional_grouped"
+        ):
 
             return base_state + (
                 crop_horizontal,
@@ -199,7 +252,9 @@ class Agent:
 
         return base_state
 
-    # Observe nearest crop
+    # ==========================================
+    # OBSERVE NEAREST CROP
+    # ==========================================
 
     def observe_environment(self, world):
 
@@ -214,9 +269,7 @@ class Agent:
 
         tx, ty = target
 
-        distance = abs(self.x - tx) + abs(self.y - ty)
-
-        return distance
+        return abs(self.x - tx) + abs(self.y - ty)
 
     def categorize_distance(self, distance):
 
@@ -235,7 +288,9 @@ class Agent:
         else:
             return "far"
 
-    # Observe nearest water
+    # ==========================================
+    # OBSERVE NEAREST WATER
+    # ==========================================
 
     def observe_water(self, world):
 
@@ -249,11 +304,11 @@ class Agent:
 
         wx, wy = nearest_water
 
-        distance = abs(self.x - wx) + abs(self.y - wy)
+        return abs(self.x - wx) + abs(self.y - wy)
 
-        return distance
-
-    # Observe resource direction
+    # ==========================================
+    # OBSERVE RESOURCE DIRECTION
+    # ==========================================
 
     def observe_direction(self, target):
 
@@ -282,7 +337,9 @@ class Agent:
 
         return horizontal, vertical
 
-    # Available actions
+    # ==========================================
+    # AVAILABLE ACTIONS
+    # ==========================================
 
     def get_available_actions(self, world):
 
@@ -291,7 +348,10 @@ class Agent:
         if self.food > 0:
             actions.append("eat")
 
-        if (self.x, self.y) in world.crops and self.food < 2:
+        if (
+            (self.x, self.y) in world.crops
+            and self.food < 2
+        ):
             actions.append("harvest")
 
         if (self.x, self.y) in world.water_sources:
@@ -311,12 +371,14 @@ class Agent:
 
         return actions
 
-    # Q-learning action selection
+    # ==========================================
+    # Q-LEARNING ACTION SELECTION
+    # ==========================================
 
     def choose_q_action(self, state, actions):
 
-        if random.random() < self.epsilon:
-            return random.choice(actions)
+        if not actions:
+            return None
 
         if state not in self.q_table:
             self.q_table[state] = {}
@@ -324,7 +386,10 @@ class Agent:
         for action in actions:
 
             if action not in self.q_table[state]:
-                self.q_table[state][action] = 0
+                self.q_table[state][action] = 0.0
+
+        if random.random() < self.epsilon:
+            return random.choice(actions)
 
         best_value = max(
             self.q_table[state][action]
@@ -332,51 +397,63 @@ class Agent:
         )
 
         best_actions = [
-            action for action in actions
+            action
+            for action in actions
             if self.q_table[state][action] == best_value
         ]
 
         return random.choice(best_actions)
 
-    # Update Q-table
+    # ==========================================
+    # APPLY ONE Q-LEARNING UPDATE
+    # ==========================================
 
-    def update_q_table(self, state, action, reward, next_state, actions):
+    def _apply_q_update(self, experience, show_log=False):
+
+        state = experience["state"]
+        action = experience["action"]
+        reward = experience["reward"]
+        next_state = experience["next_state"]
+        actions = experience["actions"]
+        terminal = experience["terminal"]
 
         if state not in self.q_table:
             self.q_table[state] = {}
 
         if action not in self.q_table[state]:
-            self.q_table[state][action] = 0
-
-        if next_state not in self.q_table:
-            self.q_table[next_state] = {}
-
-        for next_action in actions:
-
-            if next_action not in self.q_table[next_state]:
-                self.q_table[next_state][next_action] = 0
+            self.q_table[state][action] = 0.0
 
         old_value = self.q_table[state][action]
 
-        if actions:
+        if terminal or not actions:
+
+            future_value = 0.0
+
+        else:
+
+            if next_state not in self.q_table:
+                self.q_table[next_state] = {}
+
+            for next_action in actions:
+
+                if next_action not in self.q_table[next_state]:
+                    self.q_table[next_state][next_action] = 0.0
 
             future_value = max(
                 self.q_table[next_state][next_action]
                 for next_action in actions
             )
 
-        else:
-            future_value = 0
-
         new_value = old_value + self.learning_rate * (
-                reward
-                + self.discount_factor * future_value
-                - old_value
+            reward
+            + self.discount_factor * future_value
+            - old_value
         )
 
         self.q_table[state][action] = new_value
 
-        if action in ["harvest", "eat"]:
+        if show_log and action in ["harvest", "eat", "drink"]:
+
             print(
                 f"Q-LEARNING | {self.name} | "
                 f"Action: {action} | "
@@ -386,6 +463,38 @@ class Agent:
                 f"New Q: {new_value:.3f}"
             )
 
+    # ==========================================
+    # EXPERIENCE REPLAY
+    # ==========================================
+
+    def _record_experience(self, experience):
+
+        self.replay_buffer.append(experience)
+
+        if len(self.replay_buffer) > self.max_replay_buffer:
+
+            self.replay_buffer.pop(0)
+
+        recent_experiences = self.replay_buffer[
+            -self.replay_window:
+        ]
+
+        # Replay recent experiences from newest to oldest.
+        # This allows later rewards to influence earlier decisions.
+
+        for index, stored_experience in enumerate(
+            reversed(recent_experiences)
+        ):
+
+            self._apply_q_update(
+                stored_experience,
+                show_log=(index == 0)
+            )
+
+    # ==========================================
+    # STORE PENDING TRANSITION
+    # ==========================================
+
     def store_transition(self, state, action, reward):
 
         self.pending_transition = {
@@ -394,34 +503,74 @@ class Agent:
             "reward": reward
         }
 
-    def complete_transition(self, next_state, actions, deterioration_reward):
+    # ==========================================
+    # COMPLETE NORMAL TRANSITION
+    # ==========================================
+
+    def complete_transition(
+        self,
+        next_state,
+        actions,
+        deterioration_reward
+    ):
+
         if self.pending_transition is None:
             return
 
         transition = self.pending_transition
 
         learning_reward = (
-                transition["reward"] + deterioration_reward
+            transition["reward"] + deterioration_reward
         )
 
-        self.update_q_table(
-            transition["state"],
-            transition["action"],
-            learning_reward,
-            next_state,
-            actions
-        )
+        experience = {
+            "state": transition["state"],
+            "action": transition["action"],
+            "reward": learning_reward,
+            "next_state": next_state,
+            "actions": tuple(actions),
+            "terminal": False
+        }
+
+        self._record_experience(experience)
 
         self.pending_transition = None
 
-    # Record learning experience
+    # ==========================================
+    # COMPLETE TERMINAL TRANSITION
+    # ==========================================
+
+    def complete_terminal_transition(
+        self,
+        state,
+        action,
+        reward,
+        terminal_state
+    ):
+
+        experience = {
+            "state": state,
+            "action": action,
+            "reward": reward,
+            "next_state": terminal_state,
+            "actions": (),
+            "terminal": True
+        }
+
+        self._record_experience(experience)
+
+    # ==========================================
+    # RECORD LEARNING EXPERIENCE
+    # ==========================================
 
     def learn(self, reward):
 
         self.total_reward += reward
         self.experiences += 1
 
-    # Main decision-making system
+    # ==========================================
+    # MAIN DECISION-MAKING SYSTEM
+    # ==========================================
 
     def choose_action(self, world):
 
