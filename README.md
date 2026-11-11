@@ -1,4 +1,3 @@
-
 # Project NVR
 
 An experimental artificial-world simulation exploring
@@ -258,3 +257,54 @@ Further investigation is needed to determine whether inhabitants can retain and 
 - One stochastic experiment.
 - No controlled multi-run statistical comparison.
 - Survival behaviour has not yet been established.
+
+## Project NVR v0.10 — Grouped Observation and Reward Timing Validation
+
+### Experiment Configuration
+- Five independent inhabitants (A–E).
+- Fresh 10×10 artificial environment.
+- Directional and grouped environmental observations.
+- Hunger and thirst death thresholds: 60.
+- Two water sources.
+- Maximum crop capacity: 20.
+- Crop regeneration: up to two crops per turn.
+- Simulation configured for 100 turns.
+
+### Learning Configuration
+- Learning rate: 0.1.
+- Discount factor: 0.9.
+- Exploration rate (epsilon): 0.2.
+- Individual Q-tables.
+- Epsilon-greedy action selection.
+- Pending-transition learning mechanism.
+
+### New Features
+- Introduced grouped distance observations for crops and water.
+- Added directional awareness of nearby resources.
+- Separated natural hunger and thirst deterioration from immediate action effects.
+- Improved reward timing for pending learning transitions.
+- Added harvesting and eating action tracking.
+- Added terminal Q-learning updates when an inhabitant dies.
+
+### Experiment Results
+- All five inhabitants eventually died.
+- Food gathering and consumption occurred, but survival remained inconsistent.
+- Food-related Q-values were monitored to investigate learning.
+- Diagnostic output showed future Q-values remaining at zero during observed food-learning updates.
+
+### Research Observations
+This milestone investigated reward attribution and the relationship between immediate actions and delayed survival consequences.
+
+The transition mechanism separates the immediate effect of an action from natural deterioration occurring before the next decision.
+
+However, reliable long-term survival was not achieved.
+
+### Limitations
+- Single stochastic experiment.
+- No controlled multi-run statistical comparison.
+- Food-related learning and resource-seeking require further investigation.
+- Future Q-value propagation requires additional validation.
+- No evidence of artificial consciousness or subjective experience.
+
+### Next Milestone — v0.11
+Investigate whether experience replay can improve learning and allow stored experiences to influence future action values more effectively.

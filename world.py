@@ -1,4 +1,3 @@
-
 import random
 import pickle
 import os
@@ -30,12 +29,21 @@ class World:
         self.water_sources = [(4, 4), (8, 8)]
 
         self.agents = [
-            Agent("A", 0, 0, self.save_dir, observation_mode),
-            Agent("B", 9, 0, self.save_dir, observation_mode),
-            Agent("C", 0, 9, self.save_dir, observation_mode),
-            Agent("D", 9, 9, self.save_dir, observation_mode),
-            Agent("E", 5, 0, self.save_dir, observation_mode)
+            Agent("A", 0, 0, self.save_dir, "directional_grouped"),
+            Agent("B", 9, 0, self.save_dir, "directional_grouped"),
+            Agent("C", 0, 9, self.save_dir, "directional_grouped"),
+            Agent("D", 9, 9, self.save_dir, "directional_grouped"),
+            Agent("E", 5, 0, self.save_dir, "directional_grouped")
         ]
+
+        # v0.10: Track food-related actions
+        self.food_action_counts = {
+            agent.name: {
+                "harvest": 0,
+                "eat": 0
+            }
+            for agent in self.agents
+        }
 
     def save_world(self):
 
@@ -159,8 +167,23 @@ class World:
             agent.hunger += 1
             agent.thirst += 1
 
+            # Measure the reward cost of natural deterioration
+            deterioration_reward = previous_need - (agent.hunger + agent.thirst)
+
             # Record the state in which the decision is made
             previous_state = agent.get_state(self)
+
+            # Record needs at the moment of decision
+            decision_need = agent.hunger + agent.thirst
+
+            # v0.10: Complete the previous learning transition
+            next_actions = agent.get_available_actions(self)
+
+            agent.complete_transition(
+                previous_state,
+                next_actions,
+                deterioration_reward
+            )
 
             action, target = agent.choose_action(self)
             if (agent.x, agent.y) in self.water_sources:
@@ -181,6 +204,7 @@ class World:
                 if agent.food > 0:
                     agent.food -= 1
                     agent.hunger = max(0, agent.hunger - 6)
+                    self.food_action_counts[agent.name]["eat"] += 1
 
             elif action == "drink":
 
@@ -192,6 +216,7 @@ class World:
                 if (agent.x, agent.y) in self.crops and agent.food < 2:
                     self.crops.remove((agent.x, agent.y))
                     agent.food += 1
+                    self.food_action_counts[agent.name]["harvest"] += 1
 
             elif action == "move_up":
 
@@ -221,6 +246,9 @@ class World:
 
             # Reward reflects the total change in needs this turn
             reward = previous_need - current_need
+
+            # v0.10: Measure the action's immediate effect
+            action_reward = decision_need - current_need
 
             # Check for permanent death
             died_this_turn = False
@@ -253,22 +281,20 @@ class World:
             if died_this_turn:
                 reward -= self.death_penalty
 
-            # Observe the resulting state
-            next_state = agent.get_state(self)
-
+            # v0.10: Store experience for the next decision
             if agent.alive:
-                next_actions = agent.get_available_actions(self)
+                agent.store_transition(previous_state, action, action_reward)
             else:
-                next_actions = []
+                # Death is a terminal state
+                terminal_state = agent.get_state(self)
 
-            # Update Q-learning
-            agent.update_q_table(
-                previous_state,
-                action,
-                reward,
-                next_state,
-                next_actions
-            )
+                agent.update_q_table(
+                    previous_state,
+                    action,
+                    action_reward - self.death_penalty,
+                    terminal_state,
+                    []
+                )
 
             agent.learn(reward)
 

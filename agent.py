@@ -1,4 +1,3 @@
-
 import random
 import pickle
 import os
@@ -41,6 +40,7 @@ class Agent:
         self.learning_rate = 0.1
         self.discount_factor = 0.9
         self.epsilon = 0.2
+        self.pending_transition = None
 
     # Save learning data
 
@@ -369,12 +369,50 @@ class Agent:
             future_value = 0
 
         new_value = old_value + self.learning_rate * (
-            reward
-            + self.discount_factor * future_value
-            - old_value
+                reward
+                + self.discount_factor * future_value
+                - old_value
         )
 
         self.q_table[state][action] = new_value
+
+        if action in ["harvest", "eat"]:
+            print(
+                f"Q-LEARNING | {self.name} | "
+                f"Action: {action} | "
+                f"Reward: {reward} | "
+                f"Old Q: {old_value:.3f} | "
+                f"Future Q: {future_value:.3f} | "
+                f"New Q: {new_value:.3f}"
+            )
+
+    def store_transition(self, state, action, reward):
+
+        self.pending_transition = {
+            "state": state,
+            "action": action,
+            "reward": reward
+        }
+
+    def complete_transition(self, next_state, actions, deterioration_reward):
+        if self.pending_transition is None:
+            return
+
+        transition = self.pending_transition
+
+        learning_reward = (
+                transition["reward"] + deterioration_reward
+        )
+
+        self.update_q_table(
+            transition["state"],
+            transition["action"],
+            learning_reward,
+            next_state,
+            actions
+        )
+
+        self.pending_transition = None
 
     # Record learning experience
 

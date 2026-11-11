@@ -1,15 +1,14 @@
-
 from collections import Counter
 from world import World
 
 
 # ==========================================
-# PROJECT NVR v0.9
+# PROJECT NVR v0.10
 # ISOLATED SURVIVAL VALIDATION
 # ==========================================
 
 # Create a fresh world in a separate save directory
-world = World(save_dir="v0.9_60_turn_validation")
+world = World(save_dir="v0.10_grouped_reward_timing_validation")
 
 # Do not restore an old world or old Q-tables.
 # All five inhabitants start with fresh learning.
@@ -19,7 +18,7 @@ world = World(save_dir="v0.9_60_turn_validation")
 # RUN SIMULATION
 # ==========================================
 
-print("\n========== PROJECT NVR v0.9 ==========")
+print("\n========== PROJECT NVR v0.10 ==========")
 print("Fresh survival validation")
 print("Five independent inhabitants")
 
@@ -58,6 +57,51 @@ for agent in world.agents:
     )
 
     print(f"\n{agent.name}: {dict(action_counts)}")
+
+# ==========================================
+# FOOD ACTION SUMMARY (v0.10)
+# ==========================================
+
+print("\n========== FOOD ACTION SUMMARY ==========")
+
+for agent in world.agents:
+
+    food_counts = world.food_action_counts[agent.name]
+
+    print(
+        f"{agent.name} | "
+        f"Harvests: {food_counts['harvest']} | "
+        f"Eats: {food_counts['eat']}"
+    )
+
+# ==========================================
+# FOOD Q-VALUE ANALYSIS (v0.10)
+# ==========================================
+
+print("\n========== FOOD Q-VALUE ANALYSIS ==========")
+
+for agent in world.agents:
+
+    print(f"\n{agent.name}:")
+
+    for action in ["harvest", "eat"]:
+
+        values = [
+            state_actions[action]
+            for state_actions in agent.q_table.values()
+            if action in state_actions
+        ]
+
+        changed_values = [
+            value for value in values if value != 0
+        ]
+
+        print(
+            f"{action} | "
+            f"Stored states: {len(values)} | "
+            f"Changed values: {len(changed_values)} | "
+            f"Actual values: {[round(v, 3) for v in changed_values]}"
+        )
 
 
 # ==========================================
