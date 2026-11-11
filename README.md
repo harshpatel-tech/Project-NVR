@@ -395,3 +395,66 @@ The purpose was to ensure that the final experience is also considered during le
 **5. Reward Timing**
 
 Continued developing the reward-timing system
+
+## Project NVR v0.12 — Learning Pipeline Validation
+
+### Objective
+Validate the integration of immediate Q-learning updates and random experience replay within the autonomous survival simulation.
+
+### Environment Configuration
+- World size: 10 × 10
+- Inhabitants: 5 (A, B, C, D, E)
+- Initial crops: 5
+- Maximum crops: 20
+- Crop regeneration: Up to 2 per turn
+- Water sources: 2
+- Simulation duration: 100 turns
+- Random seed: 42
+- Observation mode: Directional Grouped
+- Death system: Permanent death
+
+### Learning Configuration
+
+| Parameter | Value |
+|---|---:|
+| Learning rate | 0.1 |
+| Discount factor | 0.9 |
+| Epsilon | 0.2 |
+| Maximum replay buffer | 1,000 |
+| Replay batch size | 4 |
+
+### Experience Replay Implementation
+Each new experience is:
+1. Stored in the replay buffer.
+2. Used for an immediate Q-learning update.
+3. Followed by random sampling of up to four older experiences.
+4. Used for additional Q-learning updates.
+
+The replay buffer is limited to 1,000 experiences.
+
+### Experimental Results
+
+| Inhabitant | Q-table states | Experiences | Replay records |
+|---|---:|---:|---:|
+| A | 46 | 60 | 60 |
+| B | 51 | 60 | 60 |
+| C | 40 | 60 | 60 |
+| D | 40 | 60 | 60 |
+| E | 37 | 60 | 60 |
+
+**Final survival results:**
+
+| Inhabitant | Death cause | Death turn |
+|---|---|---:|
+| A | Thirst | 60 |
+| B | Thirst | 60 |
+| C | Thirst | 60 |
+| D | Hunger | 60 |
+| E | Thirst | 60 |
+
+All five inhabitants permanently died on turn 60.
+
+### Key Observations
+- Immediate Q-learning updates were executed.
+- Experience replay was integrated into the learning pipeline.
+- Inhabitants discovered some food

@@ -6,18 +6,19 @@ from world import World
 
 
 # ==========================================
-# PROJECT NVR v0.11
-# EXPERIENCE REPLAY SURVIVAL VALIDATION
+# PROJECT NVR v0.12
+# LEARNING PIPELINE VALIDATION
 # ==========================================
 
-# Fixed seed makes this experiment reproducible.
-# Different seeds will be tested in later validation.
-
+# Fixed seed for reproducibility.
 RANDOM_SEED = 42
 random.seed(RANDOM_SEED)
 
+# Create a completely fresh experiment.
+# Do not restore v0.11 or any previous learning data.
+
 world = World(
-    save_dir="v0.11_experience_replay_validation",
+    save_dir="v0.12_learning_pipeline_validation",
     observation_mode="directional_grouped",
     restore=False
 )
@@ -27,11 +28,12 @@ world = World(
 # RUN SIMULATION
 # ==========================================
 
-print("\n========== PROJECT NVR v0.11 ==========")
+print("\n========== PROJECT NVR v0.12 ==========")
 
-print("Fresh survival validation")
+print("Fresh learning pipeline validation")
 print("Five independent inhabitants")
-print("Bounded reverse experience replay")
+print("Immediate Q-learning updates")
+print("Random experience replay")
 
 print(f"Random seed: {RANDOM_SEED}")
 
@@ -184,4 +186,4 @@ for agent in world.agents:
         print(experience)
 
 
-print("\n========== VALIDATION RUN COMPLETE ==========")
+print("\n========== v0.12 VALIDATION RUN COMPLETE ==========")

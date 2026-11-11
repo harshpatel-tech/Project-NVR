@@ -130,6 +130,7 @@ class World:
 
         self.turn = world_data.get("turn", 0)
         self.crops = world_data.get("crops", set())
+
         self.water_sources = world_data.get(
             "water_sources",
             self.water_sources
@@ -255,7 +256,7 @@ class World:
                 continue
 
             # ----------------------------------
-            # Record needs before deterioration
+            # RECORD NEEDS BEFORE DETERIORATION
             # ----------------------------------
 
             previous_need = agent.hunger + agent.thirst
@@ -269,13 +270,13 @@ class World:
                 - (agent.hunger + agent.thirst)
             )
 
-            # State at decision time
+            # State after deterioration, before action
             previous_state = agent.get_state(self)
 
             decision_need = agent.hunger + agent.thirst
 
             # ----------------------------------
-            # Complete previous transition
+            # COMPLETE PREVIOUS TRANSITION
             # ----------------------------------
 
             next_actions = agent.get_available_actions(self)
@@ -287,25 +288,13 @@ class World:
             )
 
             # ----------------------------------
-            # Select action
+            # SELECT ACTION
             # ----------------------------------
 
             action, target = agent.choose_action(self)
 
-            if (agent.x, agent.y) in self.water_sources:
-
-                state = agent.get_state(self)
-
-                print(
-                    f"DEBUG | {agent.name} | "
-                    f"Water position: {(agent.x, agent.y)} | "
-                    f"Action: {action} | "
-                    f"Thirst: {agent.thirst} | "
-                    f"Q-values: {agent.q_table.get(state, {})}"
-                )
-
             # ----------------------------------
-            # Execute action
+            # EXECUTE ACTION
             # ----------------------------------
 
             if action == "eat":
@@ -377,17 +366,18 @@ class World:
                 pass
 
             # ----------------------------------
-            # Calculate rewards
+            # CALCULATE ACTION REWARD
             # ----------------------------------
 
             current_need = agent.hunger + agent.thirst
 
-            reward = previous_need - current_need
-
             action_reward = decision_need - current_need
 
+            # Total reward for reporting
+            reward = previous_need - current_need
+
             # ----------------------------------
-            # Check permanent death
+            # CHECK PERMANENT DEATH
             # ----------------------------------
 
             died_this_turn = False
@@ -417,7 +407,7 @@ class World:
                 )
 
             # ----------------------------------
-            # Store learning experience
+            # COMPLETE CURRENT LEARNING TRANSITION
             # ----------------------------------
 
             if died_this_turn:
@@ -426,10 +416,16 @@ class World:
 
                 terminal_state = agent.get_state(self)
 
+                # Deterioration was already assigned
+                # to the previous transition.
+                terminal_reward = (
+                    action_reward - self.death_penalty
+                )
+
                 agent.complete_terminal_transition(
                     previous_state,
                     action,
-                    action_reward - self.death_penalty,
+                    terminal_reward,
                     terminal_state
                 )
 
@@ -442,7 +438,7 @@ class World:
                 )
 
             # ----------------------------------
-            # Record experience and memory
+            # RECORD EXPERIENCE AND MEMORY
             # ----------------------------------
 
             agent.learn(reward)

@@ -44,10 +44,13 @@ class Agent:
 
         self.pending_transition = None
 
-        # Bounded experience replay
+        # Experience replay configuration
         self.replay_buffer = []
-        self.replay_window = 20
         self.max_replay_buffer = 1000
+        self.replay_batch_size = 4
+
+        # Retained for compatibility with older saved configurations
+        self.replay_window = 20
 
     # ==========================================
     # SAVE LEARNING DATA
@@ -69,7 +72,9 @@ class Agent:
             "replay_buffer": self.replay_buffer,
             "learning_rate": self.learning_rate,
             "discount_factor": self.discount_factor,
-            "epsilon": self.epsilon
+            "epsilon": self.epsilon,
+            "max_replay_buffer": self.max_replay_buffer,
+            "replay_batch_size": self.replay_batch_size
         }
 
         with open(filename, "wb") as file:
@@ -117,6 +122,16 @@ class Agent:
 
             self.epsilon = agent_data.get(
                 "epsilon", self.epsilon
+            )
+
+            self.max_replay_buffer = agent_data.get(
+                "max_replay_buffer",
+                self.max_replay_buffer
+            )
+
+            self.replay_batch_size = agent_data.get(
+                "replay_batch_size",
+                self.replay_batch_size
             )
 
         else:
@@ -469,27 +484,43 @@ class Agent:
 
     def _record_experience(self, experience):
 
+        # Store the new experience.
         self.replay_buffer.append(experience)
 
+        # Keep the replay buffer bounded.
         if len(self.replay_buffer) > self.max_replay_buffer:
 
             self.replay_buffer.pop(0)
 
-        recent_experiences = self.replay_buffer[
-            -self.replay_window:
-        ]
+        # First, learn directly from the newest experience.
+        self._apply_q_update(
+            experience,
+            show_log=True
+        )
 
-        # Replay recent experiences from newest to oldest.
-        # This allows later rewards to influence earlier decisions.
+        # Replay a small random sample of older experiences.
+        # Sampling across the buffer avoids favouring only recent records.
 
-        for index, stored_experience in enumerate(
-            reversed(recent_experiences)
-        ):
+        older_experiences = self.replay_buffer[:-1]
 
-            self._apply_q_update(
-                stored_experience,
-                show_log=(index == 0)
+        sample_size = min(
+            self.replay_batch_size,
+            len(older_experiences)
+        )
+
+        if sample_size > 0:
+
+            sampled_experiences = random.sample(
+                older_experiences,
+                sample_size
             )
+
+            for stored_experience in sampled_experiences:
+
+                self._apply_q_update(
+                    stored_experience,
+                    show_log=False
+                )
 
     # ==========================================
     # STORE PENDING TRANSITION
@@ -558,6 +589,8 @@ class Agent:
         }
 
         self._record_experience(experience)
+
+        self.pending_transition = None
 
     # ==========================================
     # RECORD LEARNING EXPERIENCE
