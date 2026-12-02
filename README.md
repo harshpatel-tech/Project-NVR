@@ -1,12 +1,12 @@
 # Project NVR
 
-An experimental artificial-world simulation exploring
-autonomous agents, learning, identity and computational
-state transfer.
+An experimental artificial-world simulation exploring autonomous agents, learning, identity and computational state transfer.
 
-## Current Version: v0.1
+## Current Version: v0.13
 
-### v0.1 - Living World Foundation
+---
+
+## v0.1 — Living World Foundation
 
 - Created a 10x10 artificial environment.
 - Introduced five independent inhabitants.
@@ -23,7 +23,7 @@ state transfer.
 - Growing artificial society.
 - Computational state transfer experiments.
 
-## v0.2 - Individual Memory System
+## v0.2 — Individual Memory System
 
 - Added individual memory storage for each inhabitant.
 - Added a method to record experiences.
@@ -31,13 +31,12 @@ state transfer.
 - Connected agent actions with memory recording.
 - Added memory output for each inhabitant.
 
-## Project NVR — Version 0.3
-### Experience-Based Learning and Q-Learning
+## v0.3 — Experience-Based Learning and Q-Learning
 
-**Version:** v0.3  
 **Status:** Completed and tested
 
 ### Overview
+
 Version 0.3 introduces a basic Reinforcement Learning system using Q-Learning. The inhabitants can now evaluate actions based on rewards and gradually update their action preferences through experience.
 
 ### New Features
@@ -78,25 +77,19 @@ Version 0.3 introduces a basic Reinforcement Learning system using Q-Learning. T
 - Individual reward totals and Q-tables displayed.
 
 ### Technologies Used
+
 - Python
 - Object-Oriented Programming
 - Reinforcement Learning
 - Tabular Q-Learning
 
 ### Important Research Note
+
 This version demonstrates a basic computational learning mechanism. It does not demonstrate artificial consciousness, subjective experience, or human-like intelligence.
 
-### Next Version — v0.4
-**Environmental Awareness**
+## v0.4 — Environmental Awareness
 
-Planned improvements:
-- Awareness of nearby crops and resources.
-- Distance-based environmental perception.
-- More meaningful state representations.
-- Improved decision-making based on surroundings.
-## Project NVR v0.4 — Environmental Awareness
-
-**New features:**
+### New Features
 
 - Added water sources to the simulation.
 - Introduced thirst as a new survival requirement.
@@ -107,19 +100,21 @@ Planned improvements:
 - Added thirst and water proximity to the Q-learning state.
 - Added thirst information to simulation output.
 
-**Testing results:**
+### Testing Results
+
 - All five inhabitants successfully reached water.
 - All five inhabitants performed the drink action.
 - Thirst decreased after drinking.
 - Q-tables recorded positive values for drinking.
 
-**Research note:** This version demonstrates basic environmental perception and reward-based action selection. It does not demonstrate consciousness or human-like intelligence.
+### Research Note
 
-**Next milestone — v0.5:** Improve food-seeking behaviour and survival decisions.
+This version demonstrates basic environmental perception and reward-based action selection. It does not demonstrate consciousness or human-like intelligence.
 
-## Project NVR v0.5 — Improved Survival Behaviour
+## v0.5 — Improved Survival Behaviour
 
 ### New Features
+
 - Improved hunger-based eating decisions.
 - Inhabitants prioritize survival needs based on hunger and thirst.
 - Improved movement towards nearby crops and water sources.
@@ -129,6 +124,7 @@ Planned improvements:
 - Improved survival stability over longer simulations.
 
 ### Testing and Validation
+
 - Conducted multiple 100-turn simulation runs.
 - Tested survival behaviour across 5 independent inhabitants.
 - Completed 4 repeated validation runs.
@@ -137,17 +133,20 @@ Planned improvements:
 - Highest observed thirst: 5.
 
 ### Observations
+
 - Inhabitants can repeatedly gather food and water.
 - Survival behaviour is more stable than in v0.4.
 - Some inhabitants frequently gather near water sources.
 - Further experiments are needed to understand resource-seeking and movement patterns.
 
 ### Research Note
+
 Project NVR currently uses a simplified environment and tabular Q-learning. These experiments demonstrate basic experience-based decision-making and resource management. They do not establish artificial consciousness or subjective experience.
 
-## Project NVR v0.6 — Persistent Learning
+## v0.6 — Persistent Learning
 
 ### New Features
+
 - Added persistent learning using Python's Pickle library.
 - Each inhabitant saves its individual Q-table.
 - Each inhabitant restores its previous Q-table when the simulation starts.
@@ -155,6 +154,7 @@ Project NVR currently uses a simplified environment and tabular Q-learning. Thes
 - Separate learning files are maintained for inhabitants A, B, C, D and E.
 
 ### Testing and Validation
+
 Successfully tested persistence across simulation restarts.
 
 | Inhabitant | Restored Q-table states |
@@ -168,15 +168,18 @@ Successfully tested persistence across simulation restarts.
 All five inhabitants successfully restored their saved Q-tables.
 
 ### Research Note
+
 This milestone preserves learned action values across sessions. It does not yet preserve the complete world state, all individual memories, or demonstrate artificial consciousness.
 
 ### Libraries Used
+
 - **Pickle:** Serializes and restores Python objects.
 - **OS:** Checks whether saved learning files exist.
 
-## Project NVR v0.7 — Persistent World State
+## v0.7 — Persistent World State
 
 ### New Features
+
 - Added automatic saving of each inhabitant's Q-table after every completed turn.
 - Added world-state persistence using Python Pickle.
 - Added automatic world-state restoration when the simulation starts.
@@ -188,19 +191,22 @@ This milestone preserves learned action values across sessions. It does not yet 
 - Removed repetitive save confirmation messages from the terminal.
 
 ### Testing and Validation
+
 - Successfully tested restoration across simulation restarts.
 - Verified that the simulation continued from Turn 401 instead of restarting at Turn 1.
 - Verified restoration of all five inhabitants' positions and survival conditions.
 - Confirmed that automatic saving works during simulation execution.
 
 ### Research Note
+
 This milestone preserves the computational and environmental state of the simulation. It does not demonstrate artificial consciousness or subjective experience.
 
 ### Libraries Used
+
 - **Pickle:** Saves and restores Python objects.
 - **OS:** Checks whether a saved world-state file exists.
 
-## Project NVR v0.8 — Persistent Experiences & Offline Progression
+## v0.8 — Persistent Experiences & Offline Progression
 
 ### New Features
 
@@ -225,10 +231,10 @@ Offline progression reconstructs missed simulation turns when the program restar
 
 The agents demonstrate learning through Q-learning and retain computational records of their experiences. This is not evidence of consciousness or subjective experience.
 
-
 ## v0.9 — Extended Survival Experiment
 
-### Experiment configuration
+### Experiment Configuration
+
 - Five independent inhabitants (A–E).
 - Hunger and thirst death thresholds increased from 30 to 60.
 - Extended hunger and thirst state categories.
@@ -236,6 +242,7 @@ The agents demonstrate learning through Q-learning and retain computational reco
 - No hardcoded survival instructions.
 
 ### Results
+
 - A, B, C and E died on turn 60.
 - D died on turn 64.
 - D successfully discovered and used a water source.
@@ -243,24 +250,28 @@ The agents demonstrate learning through Q-learning and retain computational reco
 - All inhabitants accumulated additional experiences.
 - All five inhabitants developed larger Q-tables.
 
-### Important observation
+### Important Observation
+
 D's Q-value for drinking increased to 0.1 after its first successful drinking experience.
 
 This demonstrates an immediate learning update following a successful action. It does not yet establish long-term survival strategies or consciousness.
 
-### Research conclusion
+### Research Conclusion
+
 Providing more opportunities for experience increased the number of learned states, but did not produce reliable survival.
 
 Further investigation is needed to determine whether inhabitants can retain and reuse successful experiences.
 
 ### Limitations
+
 - One stochastic experiment.
 - No controlled multi-run statistical comparison.
 - Survival behaviour has not yet been established.
 
-## Project NVR v0.10 — Grouped Observation and Reward Timing Validation
+## v0.10 — Grouped Observation and Reward Timing Validation
 
 ### Experiment Configuration
+
 - Five independent inhabitants (A–E).
 - Fresh 10×10 artificial environment.
 - Directional and grouped environmental observations.
@@ -271,6 +282,7 @@ Further investigation is needed to determine whether inhabitants can retain and 
 - Simulation configured for 100 turns.
 
 ### Learning Configuration
+
 - Learning rate: 0.1.
 - Discount factor: 0.9.
 - Exploration rate (epsilon): 0.2.
@@ -279,6 +291,7 @@ Further investigation is needed to determine whether inhabitants can retain and 
 - Pending-transition learning mechanism.
 
 ### New Features
+
 - Introduced grouped distance observations for crops and water.
 - Added directional awareness of nearby resources.
 - Separated natural hunger and thirst deterioration from immediate action effects.
@@ -287,12 +300,14 @@ Further investigation is needed to determine whether inhabitants can retain and 
 - Added terminal Q-learning updates when an inhabitant dies.
 
 ### Experiment Results
+
 - All five inhabitants eventually died.
 - Food gathering and consumption occurred, but survival remained inconsistent.
 - Food-related Q-values were monitored to investigate learning.
 - Diagnostic output showed future Q-values remaining at zero during observed food-learning updates.
 
 ### Research Observations
+
 This milestone investigated reward attribution and the relationship between immediate actions and delayed survival consequences.
 
 The transition mechanism separates the immediate effect of an action from natural deterioration occurring before the next decision.
@@ -300,16 +315,14 @@ The transition mechanism separates the immediate effect of an action from natura
 However, reliable long-term survival was not achieved.
 
 ### Limitations
+
 - Single stochastic experiment.
 - No controlled multi-run statistical comparison.
 - Food-related learning and resource-seeking require further investigation.
 - Future Q-value propagation requires additional validation.
 - No evidence of artificial consciousness or subjective experience.
 
-### Next Milestone — v0.11
-Investigate whether experience replay can improve learning and allow stored experiences to influence future action values more effectively.
-
-## Project NVR v0.11 — Experience Replay and Learning Pipeline Validation
+## v0.11 — Experience Replay and Learning Pipeline Validation
 
 ### Objective
 
@@ -358,8 +371,6 @@ Available actions:
 
 ### Learning Configuration
 
-The Q-learning system used the following parameters:
-
 | Parameter | Value |
 |---|---:|
 | Learning rate | 0.1 |
@@ -394,14 +405,16 @@ The purpose was to ensure that the final experience is also considered during le
 
 **5. Reward Timing**
 
-Continued developing the reward-timing system
+Continued developing the reward-timing system.
 
-## Project NVR v0.12 — Learning Pipeline Validation
+## v0.12 — Learning Pipeline Validation
 
 ### Objective
+
 Validate the integration of immediate Q-learning updates and random experience replay within the autonomous survival simulation.
 
 ### Environment Configuration
+
 - World size: 10 × 10
 - Inhabitants: 5 (A, B, C, D, E)
 - Initial crops: 5
@@ -424,7 +437,9 @@ Validate the integration of immediate Q-learning updates and random experience r
 | Replay batch size | 4 |
 
 ### Experience Replay Implementation
+
 Each new experience is:
+
 1. Stored in the replay buffer.
 2. Used for an immediate Q-learning update.
 3. Followed by random sampling of up to four older experiences.
@@ -455,6 +470,193 @@ The replay buffer is limited to 1,000 experiences.
 All five inhabitants permanently died on turn 60.
 
 ### Key Observations
+
 - Immediate Q-learning updates were executed.
 - Experience replay was integrated into the learning pipeline.
-- Inhabitants discovered some food
+- Inhabitants discovered some food.
+
+*Documentation note: The original v0.12 README content provided for this update ends here. Additional results and conclusions have not been reconstructed.*
+
+---
+
+# v0.13 — Evidence Quality, Provenance and Persistence Validation
+
+### Objective
+
+Develop and validate a structured system for recording individual experiences, extracting explicit evidence from those experiences, accumulating knowledge, and preserving the origin of that knowledge across simulation restarts.
+
+This milestone extends Project NVR beyond recording actions and Q-learning experiences by introducing a separate computational knowledge layer.
+
+### Architecture
+
+The v0.13 architecture introduces the following components:
+
+**1. Inhabitant**
+
+- Introduced the `Inhabitant` class as an extension of the existing `Agent`.
+- Maintains individual episodic memory.
+- Maintains an individual knowledge base.
+- Connects experience recording with evidence extraction and learning.
+- Retains the existing Q-learning implementation.
+
+**2. Episodic Memory**
+
+- Stores individual experiences.
+- Records observations, internal state before an action, actions, resulting states, outcomes and rewards.
+- Assigns unique experience identifiers.
+- Supports retrieving experiences by action and turn.
+- Supports serialization and restoration.
+
+**3. Structured Perception**
+
+- Introduced `PerceptionSystem`.
+- Produces structured observations of the environment.
+- Records position, hunger, thirst, resource availability, resource distances, directions and boundaries.
+- Keeps the existing Q-learning state representation unchanged.
+
+**4. Evidence Extraction**
+
+- Introduced `EvidenceExtractor`.
+- Extracts explicit evidence from recorded experiences.
+- Supports evidence originating from recorded perception, environment snapshots and recorded action outcomes.
+- Retains the originating experience identifier and simulation turn.
+
+**5. Knowledge Base**
+
+- Introduced individual knowledge records for inhabitants.
+- Stores evidence associated with subjects and attributes.
+- Tracks the number of observations supporting each value.
+- Calculates observed evidence frequency through confidence values.
+- Preserves contradictory evidence instead of silently overwriting earlier observations.
+- Prevents duplicate evidence from the same experience from being counted twice.
+
+**6. Evidence Provenance**
+
+Each evidence-history entry can retain:
+
+| Field | Description |
+|---|---|
+| Value | Recorded evidence value |
+| Experience ID | Experience that produced the evidence |
+| Source | Origin of the evidence |
+| Evidence Type | Classification of the evidence |
+| Turn | Simulation turn when it was recorded |
+
+Current evidence sources include:
+
+- `recorded_perception`
+- `environment_snapshot`
+- `recorded_action_outcome`
+
+The current evidence type is `direct_observation`.
+
+**7. Learning System**
+
+- Introduced `LearningSystem`.
+- Processes explicitly supplied evidence.
+- Updates the inhabitant's knowledge base.
+- Does not independently infer knowledge from raw experiences.
+- Retains compatibility with evidence records that do not contain provenance metadata.
+
+**8. Persistence**
+
+- Added persistence for episodic memories.
+- Added persistence for individual knowledge bases.
+- Preserved evidence history and provenance metadata.
+- Maintained compatibility with the existing agent learning persistence mechanism.
+
+### Validation and Testing
+
+The following validation checks were completed:
+
+- Episodic memory recording and retrieval.
+- Individual knowledge accumulation.
+- Evidence extraction from recorded experiences.
+- Evidence provenance tracking.
+- Duplicate evidence prevention.
+- Contradictory evidence retention.
+- Knowledge serialization and restoration.
+- Episodic memory serialization and restoration.
+- Compatibility with the existing Q-learning architecture.
+- Five-inhabitant integration testing.
+- Multi-turn knowledge accumulation.
+- Persistence testing across simulation restoration.
+
+### Test Results
+
+| Validation | Result |
+|---|---|
+| Unit test suite | 126 tests passed |
+| Python compilation of inhabitants package | Passed |
+| `world_v013.py` compilation | Passed |
+| Five-inhabitant evidence integration | Passed |
+| Multi-turn knowledge accumulation | Passed |
+| Knowledge persistence and restoration | Passed |
+| Evidence provenance restoration | Passed |
+
+### Important Architectural Decisions
+
+- The original v0.12 implementation remains untouched.
+- The existing Q-learning state tuple remains unchanged.
+- Knowledge accumulation does not currently influence action selection.
+- No arbitrary knowledge-based reward bonuses have been introduced.
+- State transfer remains inactive.
+- Evidence is recorded separately from inference.
+- Knowledge confidence represents observed evidence frequency, not a calibrated probability.
+
+### Research Observations
+
+Version 0.13 establishes a separate computational layer for episodic memory, evidence extraction and knowledge accumulation.
+
+It allows an inhabitant to retain not only a record of an experience but also structured evidence derived from that experience, including information about where the evidence originated.
+
+The persistence tests demonstrate that these records and their provenance can be restored across simulation sessions.
+
+However, this milestone does not establish autonomous reasoning, artificial consciousness, subjective experience or human-like understanding.
+
+### Current Limitations
+
+- Knowledge does not yet influence decisions.
+- The current perception system reads structured environment information and is not a realistic limited-vision sensory model.
+- Evidence extraction is rule-based and explicitly defined.
+- Knowledge confidence is based on observed frequency.
+- The internal-state representation captures only selected survival variables.
+- Computational state transfer has not been integrated into the simulation.
+
+### Next Milestone — v0.14
+
+**Controlled Comparison: Q-Learning Only vs. Knowledge-Informed Decision-Making**
+
+The next milestone will focus on designing a controlled experiment to investigate whether accumulated knowledge can improve decision-making.
+
+Planned research directions:
+
+- Establish a Q-learning-only control condition.
+- Develop a separate knowledge-informed experimental condition.
+- Keep initial conditions, environment, resources and learning parameters comparable.
+- Conduct replicated experiments using multiple random seeds.
+- Record and compare survival duration, food and water acquisition, action selection, knowledge accuracy and behavioural diversity.
+- Log the contribution of knowledge to decisions transparently.
+- Preserve the original v0.12 implementation as an independent historical baseline.
+
+No decision-integration mechanism will be introduced until the experimental protocol and evaluation criteria have been defined.
+
+---
+
+## Project Development Principle
+
+**Define the world. Don't prescribe the behaviour.**
+
+Project NVR aims to investigate how computational inhabitants develop behaviour through interaction with their environment, accumulated experiences and learning mechanisms.
+
+The project is experimental. Its architecture and results should be evaluated through reproducible tests, controlled comparisons and transparent reporting.
+
+## Technologies
+
+- Python
+- Object-Oriented Programming
+- Tabular Q-Learning
+- Reinforcement Learning
+- Pickle-based persistence
+- Unit testing with `unittest`
+- Git and GitHub
